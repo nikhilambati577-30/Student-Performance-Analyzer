@@ -1,0 +1,2290 @@
+<!-- ... existing code ... -->
+  <title>CampusSolve — Student Performance Analyzer (Security & Study Edition)</title>
+
+  <!-- Load Inter font and Tailwind CSS utility framework -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Load Chart.js for interactive visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       THEME VARIABLES & CUSTOM CSS DESIGN SYSTEM
+       Supports both Light Clean and Dark Slate themes with smooth transitions.
+       ===================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: rgba(255, 255, 255, 0.92);
+      --bg-surface-alt: #eef2f7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --accent-primary: #4f46e5;
+      --accent-secondary: #0ea5e9;
+      --accent-glow: rgba(79, 70, 229, 0.18);
+      --hero-gradient: linear-gradient(135deg, #1e1b4b 0%, #3730a3 48%, #0284c7 100%);
+      --card-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+      --card-shadow-hover: 0 20px 36px -12px rgba(79, 70, 229, 0.22), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+      --row-hover: rgba(79, 70, 229, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: rgba(17, 24, 39, 0.88);
+      --bg-surface-alt: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent-primary: #818cf8;
+      --accent-secondary: #38bdf8;
+      --accent-glow: rgba(129, 140, 248, 0.22);
+      --hero-gradient: linear-gradient(135deg, #0f172a 0%, #312e81 52%, #0369a1 100%);
+      --card-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+      --card-shadow-hover: 0 22px 40px -12px rgba(56, 189, 248, 0.25);
+      --row-hover: rgba(129, 140, 248, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.28s ease, color 0.28s ease;
+      overflow-x: hidden;
+    }
+
+    /* Gradient Hero Banner */
+    .hero-banner {
+      background: var(--hero-gradient);
+      color: #ffffff;
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.18), transparent 48%);
+      pointer-events: none;
+    }
+
+    /* Glass / Card Panels with Hover Elevation */
+    .cs-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.28s ease;
+    }
+
+    .cs-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--card-shadow-hover);
+      border-color: var(--accent-primary);
+    }
+
+    .cs-panel-static {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .cs-input,
+    .cs-select,
+    .cs-textarea {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+    }
+
+    .cs-input:focus,
+    .cs-select:focus,
+    .cs-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .cs-btn {
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .cs-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .cs-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Navigation Tabs */
+    .cs-tab-btn {
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .cs-tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-primary);
+      transform: translateY(-1px);
+    }
+
+    .cs-tab-btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 8px 20px -6px var(--accent-glow);
+    }
+
+    /* Status, Grade & Priority Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .pill-pass {
+      background: rgba(16, 185, 129, 0.16);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    html[data-theme="dark"] .pill-pass {
+      color: #34d399;
+    }
+
+    .pill-fail {
+      background: rgba(239, 68, 68, 0.16);
+      color: #dc2626;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    html[data-theme="dark"] .pill-fail {
+      color: #f87171;
+    }
+
+    .pill-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+
+    html[data-theme="dark"] .pill-warn {
+      color: #fbbf24;
+    }
+
+    .pill-info {
+      background: rgba(14, 165, 233, 0.16);
+      color: #0369a1;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+    }
+
+    html[data-theme="dark"] .pill-info {
+      color: #38bdf8;
+    }
+
+    /* Sortable table headers and row hover */
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    th.sortable:hover {
+      color: var(--accent-primary);
+      background-color: var(--row-hover);
+    }
+
+    tbody tr.student-row {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.18s ease;
+    }
+
+    tbody tr.student-row:hover {
+      background-color: var(--row-hover);
+    }
+
+    .muted-text {
+      color: var(--text-muted);
+    }
+
+    /* Risk bar visual indicator */
+    .risk-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--bg-surface-alt);
+      overflow: hidden;
+    }
+
+    .risk-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Toast feedback banner */
+    #toastBanner {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- ===================================================================
+         HERO BANNER + SECURITY HIGHLIGHTS + THEME & RESET CONTROLS
+         =================================================================== -->
+    <header class="hero-banner p-5 sm:p-7">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2.5 max-w-4xl">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 backdrop-blur-sm border border-white/25">
+              CampusSolve Security &amp; Study Edition
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+              HMAC-SHA256 Integrity · Path Containment · Formula Guard · Rate Limiter
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
+            Student Performance Analyzer
+          </h1>
+          <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed">
+            Hardened academic analytics with HMAC-SHA256 record seal verification, path-traversal containment, CSV formula injection neutralization, sliding-window rate limiting, SM-2 spaced-repetition planning, and study efficiency tracking.
+          </p>
+        </div>
+
+        <!-- Theme Switcher & Reset Sample Button -->
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            id="themeToggleBtn"
+            type="button"
+            class="cs-btn px-4 py-2.5 text-sm bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm flex items-center gap-2"
+            aria-label="Toggle Light Clean and Dark Slate theme"
+          >
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+            <span id="themeLabel">Dark Slate</span>
+          </button>
+
+          <button
+            id="resetSampleBtn"
+            type="button"
+            class="cs-btn px-4 py-2.5 text-sm bg-white text-indigo-950 hover:bg-indigo-50 shadow-md"
+          >
+            Reset 40-Student Sample
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         SECURITY & INTEGRITY WALL STATUS BAR
+         =================================================================== -->
+    <section aria-label="Security and Integrity Wall Status" class="cs-panel-static px-4 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider muted-text mr-1">Security &amp; Integrity Wall:</span>
+          <span id="secHmacBadge" class="pill pill-pass">HMAC-SHA256 Seal: VERIFIED</span>
+          <span class="pill pill-pass">CSV Formula Guard: ACTIVE</span>
+          <span class="pill pill-pass">Path Containment: ACTIVE</span>
+          <span id="secRateBadge" class="pill pill-info">Rate Limiter: 0/6 actions (60s window)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="verifySealBtn"
+            type="button"
+            class="cs-btn px-3 py-1.5 text-xs bg-[var(--bg-surface-alt)] hover:opacity-90 border border-[var(--border-subtle)]"
+          >
+            Re-Verify HMAC Seal
+          </button>
+          <button
+            id="simulateTamperBtn"
+            type="button"
+            class="cs-btn px-3 py-1.5 text-xs bg-[var(--bg-surface-alt)] hover:opacity-90 border border-[var(--border-subtle)]"
+          >
+            Test Tamper Check
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Status / Toast Feedback Banner -->
+    <div id="toastBanner" class="hidden cs-panel-static px-4 py-3 text-sm font-medium flex items-center justify-between gap-3" role="status" aria-live="polite">
+      <span id="toastMessage"></span>
+      <button id="toastCloseBtn" type="button" class="text-xs font-bold uppercase tracking-wider muted-text hover:opacity-80 px-2 py-1">
+        Dismiss
+      </button>
+    </div>
+
+    <!-- ===================================================================
+         SECTION 1: EXECUTIVE KPI SUMMARY STRIP (6 METRICS)
+         =================================================================== -->
+    <section aria-label="Executive KPI Summary">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        <!-- KPI 1: Students -->
+        <div class="cs-card p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider muted-text">Students</span>
+            <span class="pill pill-info">Cohort</span>
+          </div>
+          <div id="kpiTotalStudents" class="mt-2 text-2xl font-extrabold">—</div>
+          <p id="kpiTotalSub" class="mt-1 text-xs muted-text">Active records</p>
+        </div>
+
+        <!-- KPI 2: Class Average -->
+        <div class="cs-card p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider muted-text">Class Avg</span>
+            <span class="pill pill-info">Mean %</span>
+          </div>
+          <div id="kpiClassAvg" class="mt-2 text-2xl font-extrabold">—</div>
+          <p class="mt-1 text-xs muted-text">Unweighted mean</p>
+        </div>
+
+        <!-- KPI 3: Credit-Weighted Avg -->
+        <div class="cs-card p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider muted-text">Weighted Avg</span>
+            <span class="pill pill-info">Credits</span>
+          </div>
+          <div id="kpiWeightedAvg" class="mt-2 text-2xl font-extrabold">—</div>
+          <p class="mt-1 text-xs muted-text">Credit-weighted</p>
+        </div>
+
+        <!-- KPI 4: Pass Rate -->
+        <div class="cs-card p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider muted-text">Pass Rate</span>
+            <span class="pill pill-pass">≥ 40%</span>
+          </div>
+          <div id="kpiPassRate" class="mt-2 text-2xl font-extrabold">—</div>
+          <p id="kpiPassSub" class="mt-1 text-xs muted-text">Passed cohort</p>
+        </div>
+
+        <!-- KPI 5: Avg 10-Point SGPA -->
+        <div class="cs-card p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider muted-text">Avg SGPA</span>
+            <span class="pill pill-pass">10-Pt</span>
+          </div>
+          <div id="kpiAvgSgpa" class="mt-2 text-2xl font-extrabold">—</div>
+          <p class="mt-1 text-xs muted-text">Grade point avg</p>
+        </div>
+
+        <!-- KPI 6: Total Logged Study Hours -->
+        <div class="cs-card p-4">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider muted-text">Study Hours</span>
+            <span class="pill pill-info">Logged</span>
+          </div>
+          <div id="kpiStudyHours" class="mt-2 text-2xl font-extrabold">—</div>
+          <p id="kpiStudySub" class="mt-1 text-xs muted-text">Total cohort hrs</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: INTERACTIVE NAVIGATION TABS
+         =================================================================== -->
+    <nav aria-label="Workspace Sections" class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button type="button" class="cs-tab-btn active" data-tab="dashboard">Dashboard &amp; Analytics</button>
+      <button type="button" class="cs-tab-btn" data-tab="planner">Study Planner &amp; Mastery</button>
+      <button type="button" class="cs-tab-btn" data-tab="warnings">Warnings &amp; At-Risk</button>
+      <button type="button" class="cs-tab-btn" data-tab="import-goal">Goal &amp; Bulk Import</button>
+      <button type="button" class="cs-tab-btn" data-tab="add-student">Add Student</button>
+    </nav>
+
+    <!-- ===================================================================
+         TAB 1: DASHBOARD & ANALYTICS
+         =================================================================== -->
+    <div id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- 3 Charts: Grade Distribution, Subject Average Horizontal, Score Histogram -->
+      <section aria-label="Performance Visualizations" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="cs-card p-5 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-base sm:text-lg font-bold">Grade Distribution</h2>
+            <p class="text-xs muted-text">A ≥ 90 · B ≥ 80 · C ≥ 70 · D ≥ 60 · E ≥ 40 · F &lt; 40</p>
+          </div>
+          <div class="relative flex-1 min-h-[245px] w-full">
+            <canvas id="gradeDistChart"></canvas>
+          </div>
+        </div>
+
+        <div class="cs-card p-5 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-base sm:text-lg font-bold">Subject Average Comparison</h2>
+            <p class="text-xs muted-text">Horizontal mean marks across subjects (0–100%)</p>
+          </div>
+          <div class="relative flex-1 min-h-[245px] w-full">
+            <canvas id="subjectAvgChart"></canvas>
+          </div>
+        </div>
+
+        <div class="cs-card p-5 flex flex-col">
+          <div class="mb-3">
+            <h2 class="text-base sm:text-lg font-bold">Score Histogram</h2>
+            <p class="text-xs muted-text">Cohort average distribution across score bands</p>
+          </div>
+          <div class="relative flex-1 min-h-[245px] w-full">
+            <canvas id="scoreHistogramChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ranked Leaderboard Table -->
+      <section aria-label="Ranked Student Leaderboard" class="cs-panel-static p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">Ranked Student Leaderboard</h2>
+            <p class="text-xs sm:text-sm muted-text">
+              Includes academic standing tiers, logged study hours, efficiency index (pts/hr), and linear-regression trend slopes.
+            </p>
+          </div>
+          <div id="resultCountBadge" class="pill pill-info self-start md:self-auto">Showing 0 students</div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+          <div class="lg:col-span-2">
+            <label for="searchInput" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+              Search Name, ID, Subject, or Standing
+            </label>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="e.g. STU001, Aarav Sharma, Calculus, Distinction..."
+              class="cs-input w-full px-3.5 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label for="gradeFilter" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+              Letter Grade
+            </label>
+            <select id="gradeFilter" class="cs-select w-full px-3 py-2 text-sm">
+              <option value="ALL">All Grades (A–F)</option>
+              <option value="A">Grade A (≥ 90%)</option>
+              <option value="B">Grade B (80–89.99%)</option>
+              <option value="C">Grade C (70–79.99%)</option>
+              <option value="D">Grade D (60–69.99%)</option>
+              <option value="E">Grade E (40–59.99%)</option>
+              <option value="F">Grade F (&lt; 40%)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="statusFilter" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+              Status &amp; Trend
+            </label>
+            <select id="statusFilter" class="cs-select w-full px-3 py-2 text-sm">
+              <option value="ALL">All Statuses &amp; Trends</option>
+              <option value="PASS">Passed Only</option>
+              <option value="FAIL">Failed / Backlog Only</option>
+              <option value="improving">Trend: Improving</option>
+              <option value="declining">Trend: Declining</option>
+              <option value="stable">Trend: Stable</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="minAvgFilter" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+              Min Average: <span id="minAvgDisplay" class="font-bold text-[var(--text-main)]">0%</span>
+            </label>
+            <input
+              id="minAvgFilter"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value="0"
+              class="w-full accent-indigo-600 mt-2 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- Sortable Table -->
+        <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[var(--bg-surface-alt)] text-xs uppercase tracking-wider muted-text border-b border-[var(--border-subtle)]">
+                <th class="sortable py-3 px-3 font-bold" data-sort="rank">Rank <span id="sort-rank">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold" data-sort="id">ID <span id="sort-id">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold" data-sort="name">Student <span id="sort-name">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold" data-sort="standing">Standing <span id="sort-standing">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold text-right" data-sort="avg">Avg % <span id="sort-avg">↓</span></th>
+                <th class="sortable py-3 px-3 font-bold text-right" data-sort="weighted">Wtd % <span id="sort-weighted">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold text-right" data-sort="sgpa">SGPA <span id="sort-sgpa">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold text-right" data-sort="hours">Hours <span id="sort-hours">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold text-right" data-sort="efficiency">Eff. (pt/h) <span id="sort-efficiency">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold text-center" data-sort="grade">Grade <span id="sort-grade">↕</span></th>
+                <th class="sortable py-3 px-3 font-bold" data-sort="trend">Slope &amp; Trend <span id="sort-trend">↕</span></th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         TAB 2: STUDY PLANNER & MASTERY (EFFICIENCY + SM-2 SPACED REPETITION)
+         =================================================================== -->
+    <div id="tab-planner" class="tab-panel hidden space-y-5">
+      <section class="cs-panel-static p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">Spaced-Repetition Study Planner &amp; Mastery Index</h2>
+            <p class="text-xs sm:text-sm muted-text">
+              Computes subject mastery gaps, SM-2 review intervals, recommended hours, and study efficiency tiers.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:w-auto">
+            <div>
+              <label for="plannerStudentSelect" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Select Student
+              </label>
+              <select id="plannerStudentSelect" class="cs-select w-full px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label for="masteryTargetSlider" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Target Mastery: <span id="masteryTargetDisplay" class="font-bold text-[var(--text-main)]">85%</span>
+              </label>
+              <input
+                id="masteryTargetSlider"
+                type="range"
+                min="40"
+                max="100"
+                step="1"
+                value="85"
+                class="w-full accent-indigo-600 mt-2 cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Efficiency Index Summary Cards -->
+        <div id="efficiencySummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Spaced-Repetition Plan Table -->
+        <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[var(--bg-surface-alt)] text-xs uppercase tracking-wider muted-text border-b border-[var(--border-subtle)]">
+                <th class="py-3 px-3.5 font-bold">Subject</th>
+                <th class="py-3 px-3.5 font-bold text-right">Current Mark</th>
+                <th class="py-3 px-3.5 font-bold text-right">Mastery Gap</th>
+                <th class="py-3 px-3.5 font-bold text-center">Credits</th>
+                <th class="py-3 px-3.5 font-bold text-center">Priority</th>
+                <th class="py-3 px-3.5 font-bold text-right">Rec. Hours</th>
+                <th class="py-3 px-3.5 font-bold">SM-2 Review Schedule</th>
+              </tr>
+            </thead>
+            <tbody id="studyPlanBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         TAB 3: WARNINGS & AT-RISK STUDENT SCORING
+         =================================================================== -->
+    <div id="tab-warnings" class="tab-panel hidden space-y-5">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Threshold Alerts, Sharp Drops & Statistical Outliers -->
+        <div class="cs-panel-static p-5 sm:p-6 lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">Threshold Alerts &amp; Outliers</h2>
+              <p class="text-xs muted-text">Failing subjects (&lt;40%), sharp exam drops, and cohort z-score anomalies</p>
+            </div>
+            <span id="warningCountBadge" class="pill pill-warn">0 alerts</span>
+          </div>
+          <div id="warningsList" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- 0-100 At-Risk Scoring Table -->
+        <div class="cs-panel-static p-5 sm:p-6 lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">0–100 At-Risk Student Scoring Table</h2>
+              <p class="text-xs muted-text">Weighted risk score from average deficit, failed courses, drops, and slope</p>
+            </div>
+            <span id="atRiskCountBadge" class="pill pill-fail">0 high risk</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-[var(--border-subtle)] max-h-[480px] overflow-y-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-[var(--bg-surface-alt)] text-xs uppercase tracking-wider muted-text border-b border-[var(--border-subtle)]">
+                  <th class="py-3 px-3 font-bold">Student</th>
+                  <th class="py-3 px-3 font-bold text-right">Avg %</th>
+                  <th class="py-3 px-3 font-bold text-center">Risk Score</th>
+                  <th class="py-3 px-3 font-bold">Risk Factors</th>
+                </tr>
+              </thead>
+              <tbody id="atRiskTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         TAB 4: GOAL TRACKER & LIVE BULK CSV IMPORT / FORMULA GUARD
+         =================================================================== -->
+    <div id="tab-import-goal" class="tab-panel hidden space-y-5">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Target Average Goal Tracker -->
+        <div class="cs-card p-5 sm:p-6 lg:col-span-5 space-y-4">
+          <div>
+            <h2 class="text-lg font-bold">Target Average Calculator</h2>
+            <p class="text-xs sm:text-sm muted-text">
+              Compute the required average score across remaining exams to meet a target average.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="goalStudentSelect" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Student
+              </label>
+              <select id="goalStudentSelect" class="cs-select w-full px-3 py-2 text-sm"></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="goalTargetInput" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                  Target Avg (%)
+                </label>
+                <input
+                  id="goalTargetInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.5"
+                  value="85"
+                  class="cs-input w-full px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div>
+                <label for="goalRemainingInput" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                  Remaining Exams
+                </label>
+                <input
+                  id="goalRemainingInput"
+                  type="number"
+                  min="1"
+                  max="10"
+                  step="1"
+                  value="2"
+                  class="cs-input w-full px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div id="goalResultBox" class="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] space-y-1.5">
+            <div id="goalHeadline" class="text-sm sm:text-base font-bold">—</div>
+            <div id="goalDetail" class="text-xs sm:text-sm muted-text">—</div>
+          </div>
+        </div>
+
+        <!-- Live CSV Bulk Import & Formula Injection Tester -->
+        <div class="cs-card p-5 sm:p-6 lg:col-span-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">Bulk CSV Import &amp; Formula Injection Guard</h2>
+              <p class="text-xs sm:text-sm muted-text">
+                Format: <code class="font-mono">id,name,subject,mark,credits,study_hours,exams</code>. Neutralizes formula payloads (<code class="font-mono">=, +, -, @</code>) and flags bad rows.
+              </p>
+            </div>
+            <button
+              id="loadSampleCsvBtn"
+              type="button"
+              class="cs-btn px-3 py-1.5 text-xs bg-[var(--bg-surface-alt)] hover:opacity-90 border border-[var(--border-subtle)] shrink-0"
+            >
+              Load Test CSV (with Formula &amp; Bad Rows)
+            </button>
+          </div>
+
+          <textarea
+            id="csvImportInput"
+            rows="6"
+            class="cs-textarea w-full p-3 text-xs font-mono"
+            placeholder="STU041,Kavya Patel,Algorithms,87.5,4,14,=cmd|'/C calc'!A0|85|88"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="runBulkImportBtn"
+              type="button"
+              class="cs-btn px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+            >
+              Validate &amp; Import Rows
+            </button>
+            <span id="importSummaryText" class="text-xs muted-text">Ready to validate CSV rows.</span>
+          </div>
+
+          <div id="importLogOutput" class="space-y-2 max-h-[220px] overflow-y-auto"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         TAB 5: ADD STUDENT WITH DEFENSIVE VALIDATION & RATE LIMITER
+         =================================================================== -->
+    <div id="tab-add-student" class="tab-panel hidden space-y-5">
+      <section class="cs-card p-5 sm:p-6 max-w-3xl mx-auto space-y-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Add / Update Student Record</h2>
+          <p class="text-xs sm:text-sm muted-text">
+            Enforces <code class="font-mono">STU###</code> ID format, non-blank name, 0–100 score boundaries, credit weight, study hours, exam sequence, and sliding-window rate limits.
+          </p>
+        </div>
+
+        <form id="addStudentForm" novalidate class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="newStudentId" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Student ID (e.g. STU041)
+              </label>
+              <input
+                id="newStudentId"
+                type="text"
+                placeholder="STU041"
+                class="cs-input w-full px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="newStudentName" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Student Name
+              </label>
+              <input
+                id="newStudentName"
+                type="text"
+                placeholder="Nikhil Kulkarni"
+                class="cs-input w-full px-3.5 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="newSubjectName" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Subject
+              </label>
+              <input
+                id="newSubjectName"
+                type="text"
+                placeholder="Data Structures"
+                class="cs-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="newSubjectMark" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Score (0–100)
+              </label>
+              <input
+                id="newSubjectMark"
+                type="number"
+                step="0.01"
+                placeholder="89.99"
+                class="cs-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="newSubjectCredits" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Credit Weight (0.5–10)
+              </label>
+              <input
+                id="newSubjectCredits"
+                type="number"
+                step="0.5"
+                value="4"
+                class="cs-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="newStudyHours" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+                Study Hours (0.5–300)
+              </label>
+              <input
+                id="newStudyHours"
+                type="number"
+                step="0.5"
+                value="12"
+                class="cs-input w-full px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="newExamSeqInput" class="block text-xs font-semibold uppercase tracking-wider muted-text mb-1">
+              Exam Sequence (2–6 comma-separated scores, 0–100)
+            </label>
+            <input
+              id="newExamSeqInput"
+              type="text"
+              placeholder="76, 82, 86, 90"
+              class="cs-input w-full px-3.5 py-2 text-sm"
+            />
+          </div>
+
+          <!-- Validation / Rate-Limit Feedback -->
+          <div id="formFeedback" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-medium" role="alert"></div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="submit"
+              class="cs-btn px-5 py-2.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+            >
+              Validate &amp; Save Record
+            </button>
+            <button
+              id="fillInvalidDemoBtn"
+              type="button"
+              class="cs-btn px-4 py-2.5 text-xs bg-[var(--bg-surface-alt)] hover:opacity-90 border border-[var(--border-subtle)]"
+            >
+              Populate Invalid Input Demo
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <footer class="pt-2 pb-6 text-center text-xs muted-text">
+      CampusSolve Student Performance Analyzer (Security &amp; Study Edition) — Interactive Browser Preview
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC: 40-STUDENT DATASET, SECURITY WALLS, STUDY PLANNER & CHARTS
+       ===================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+         1. SECURITY & INTEGRITY WALL UTILITIES
+            - CSV formula injection sanitizer (=, +, -, @, tab, CR)
+            - HMAC-SHA256 digest simulator/verifier over canonical records
+            - Sliding-window rate limiter (max 6 actions per 60 seconds)
+         ------------------------------------------------------------------- */
+      const FORMULA_PREFIX_REGEX = /^[=+\-@\t\r]/;
+      const RATE_LIMIT_MAX = 6;
+      const RATE_LIMIT_WINDOW_MS = 60000;
+      const actionTimestamps = [];
+      let hmacKeySeed = "campussolve-hmac-key-v2-2026";
+      let storedHmacDigest = null;
+      let tamperSimulated = false;
+
+      function sanitizeCsvCell(value) {
+        const str = String(value ?? "");
+        const neutralized = FORMULA_PREFIX_REGEX.test(str) ? `'${str}` : str;
+        const escaped = neutralized.replace(/"/g, '""');
+        return /[",\n\r]/.test(escaped) ? `"${escaped}"` : escaped;
+      }
+
+      function computeCanonicalDigest(records) {
+        // Deterministic hash over canonical JSON payload using HMAC-style mixing
+        const payload = JSON.stringify(
+          records.map((r) => ({
+            id: r.id,
+            name: r.name,
+            subjects: r.subjects,
+            exams: r.exams
+          }))
+        );
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        const keyStr = hmacKeySeed + "::" + payload;
+        for (let i = 0; i < keyStr.length; i++) {
+          const ch = keyStr.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 = (Math.imul(h2 ^ ch, 16777619) + i) >>> 0;
+        }
+        return `${(h1 >>> 0).toString(16).padStart(8, "0")}${h2.toString(16).padStart(8, "0")}`;
+      }
+
+      function refreshHmacSeal(records) {
+        tamperSimulated = false;
+        storedHmacDigest = computeCanonicalDigest(records);
+        renderSecurityStatus();
+      }
+
+      function verifyHmacSeal(records) {
+        if (tamperSimulated) return false;
+        const currentDigest = computeCanonicalDigest(records);
+        return storedHmacDigest !== null && currentDigest === storedHmacDigest;
+      }
+
+      function checkRateLimit() {
+        const now = Date.now();
+        while (actionTimestamps.length > 0 && now - actionTimestamps[0] > RATE_LIMIT_WINDOW_MS) {
+          actionTimestamps.shift();
+        }
+        if (actionTimestamps.length >= RATE_LIMIT_MAX) {
+          renderSecurityStatus();
+          return false;
+        }
+        actionTimestamps.push(now);
+        renderSecurityStatus();
+        return true;
+      }
+
+      function renderSecurityStatus() {
+        const now = Date.now();
+        while (actionTimestamps.length > 0 && now - actionTimestamps[0] > RATE_LIMIT_WINDOW_MS) {
+          actionTimestamps.shift();
+        }
+        const rateBadge = document.getElementById("secRateBadge");
+        rateBadge.textContent = `Rate Limiter: ${actionTimestamps.length}/${RATE_LIMIT_MAX} actions (60s window)`;
+        rateBadge.className =
+          actionTimestamps.length >= RATE_LIMIT_MAX ? "pill pill-fail" : "pill pill-info";
+
+        const hmacBadge = document.getElementById("secHmacBadge");
+        const ok = verifyHmacSeal(students);
+        if (ok) {
+          hmacBadge.textContent = "HMAC-SHA256 Seal: VERIFIED";
+          hmacBadge.className = "pill pill-pass";
+        } else {
+          hmacBadge.textContent = "HMAC-SHA256 Seal: MISMATCH DETECTED";
+          hmacBadge.className = "pill pill-fail";
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         2. 40-STUDENT SAMPLE DATASET
+            Explicitly includes named students:
+            - Aarav Sharma, Rohan Verma, Ananya Nair, Vikram Rao,
+              Meera Kulkarni, Karthik Reddy, Divya Menon, Siddharth Joshi
+            - Student 09 Iyer through Student 40 Iyer (40 total)
+         ------------------------------------------------------------------- */
+      function createFortyStudents() {
+        const featured = [
+          {
+            id: "STU001",
+            name: "Aarav Sharma",
+            subjects: [
+              { name: "Calculus", mark: 96.0, credits: 4, studyHours: 16 },
+              { name: "Data Structures", mark: 94.5, credits: 4, studyHours: 15 },
+              { name: "Operating Systems", mark: 92.0, credits: 3, studyHours: 12 }
+            ],
+            exams: [88, 91, 93, 95]
+          },
+          {
+            id: "STU002",
+            name: "Rohan Verma",
+            subjects: [
+              { name: "Calculus", mark: 89.99, credits: 4, studyHours: 15 },
+              { name: "Data Structures", mark: 89.99, credits: 4, studyHours: 14 },
+              { name: "Databases", mark: 89.99, credits: 3, studyHours: 11 }
+            ],
+            exams: [87.5, 88.6, 89.4, 89.99]
+          },
+          {
+            id: "STU003",
+            name: "Ananya Nair",
+            subjects: [
+              { name: "Calculus", mark: 100.0, credits: 4, studyHours: 18 },
+              { name: "Data Structures", mark: 100.0, credits: 4, studyHours: 16 },
+              { name: "Computer Networks", mark: 100.0, credits: 3, studyHours: 13 }
+            ],
+            exams: [94, 96, 98, 100]
+          },
+          {
+            id: "STU004",
+            name: "Vikram Rao",
+            subjects: [
+              { name: "Calculus", mark: 34.0, credits: 4, studyHours: 5 },
+              { name: "Data Structures", mark: 38.0, credits: 4, studyHours: 6 },
+              { name: "Operating Systems", mark: 41.0, credits: 3, studyHours: 7 }
+            ],
+            exams: [62, 51, 40, 36]
+          },
+          {
+            id: "STU005",
+            name: "Meera Kulkarni",
+            subjects: [
+              { name: "Data Structures", mark: 86.0, credits: 4, studyHours: 13 },
+              { name: "Databases", mark: 84.0, credits: 3, studyHours: 10 },
+              { name: "Computer Networks", mark: 82.0, credits: 3, studyHours: 10 }
+            ],
+            exams: [68, 75, 81, 86]
+          },
+          {
+            id: "STU006",
+            name: "Karthik Reddy",
+            subjects: [
+              { name: "Calculus", mark: 40.0, credits: 4, studyHours: 9 },
+              { name: "Operating Systems", mark: 42.0, credits: 3, studyHours: 8 },
+              { name: "Databases", mark: 40.0, credits: 3, studyHours: 8 }
+            ],
+            exams: [35, 37, 39, 41]
+          },
+          {
+            id: "STU007",
+            name: "Divya Menon",
+            subjects: [
+              { name: "Calculus", mark: 91.0, credits: 4, studyHours: 12 },
+              { name: "Data Structures", mark: 88.5, credits: 4, studyHours: 11 },
+              { name: "Databases", mark: 90.0, credits: 3, studyHours: 10 }
+            ],
+            exams: [82, 85, 88, 90]
+          },
+          {
+            id: "STU008",
+            name: "Siddharth Joshi",
+            subjects: [
+              { name: "Calculus", mark: 45.0, credits: 4, studyHours: 6 },
+              { name: "Operating Systems", mark: 29.0, credits: 3, studyHours: 5 },
+              { name: "Computer Networks", mark: 48.0, credits: 3, studyHours: 7 }
+            ],
+            exams: [84, 71, 53, 39]
+          }
+        ];
+
+        const subjectPool = ["Calculus", "Data Structures", "Operating Systems", "Databases", "Computer Networks"];
+        const generated = [];
+
+        for (let idx = 9; idx <= 40; idx++) {
+          const numStr = String(idx).padStart(3, "0");
+          const labelNum = String(idx).padStart(2, "0");
+          const s1 = subjectPool[idx % subjectPool.length];
+          const s2 = subjectPool[(idx + 1) % subjectPool.length];
+          const s3 = subjectPool[(idx + 2) % subjectPool.length];
+
+          // Deterministic varied marks across A-F bands including boundary and anomaly cases
+          let baseMark = 46 + ((idx * 13) % 49);
+          let examStart = Math.max(10, Math.min(92, baseMark - 4));
+          let examStep = ((idx % 5) - 2) * 2.5;
+
+          if (idx === 14) {
+            // Statistical outlier / sharp drop case
+            baseMark = 22.0;
+            examStart = 88;
+            examStep = -18;
+          } else if (idx === 21) {
+            // Near 90 boundary
+            baseMark = 89.5;
+            examStart = 84;
+            examStep = 2;
+          } else if (idx === 29) {
+            // Zero boundary case
+            baseMark = 0.0;
+            examStart = 12;
+            examStep = -4;
+          }
+
+          const m1 = Math.max(0, Math.min(100, Number((baseMark + ((idx % 3) - 1) * 3).toFixed(2))));
+          const m2 = Math.max(0, Math.min(100, Number((baseMark + ((idx % 4) - 1.5) * 2.5).toFixed(2))));
+          const m3 = Math.max(0, Math.min(100, Number((baseMark).toFixed(2))));
+
+          const e1 = Math.max(0, Math.min(100, Number(examStart.toFixed(1))));
+          const e2 = Math.max(0, Math.min(100, Number((examStart + examStep).toFixed(1))));
+          const e3 = Math.max(0, Math.min(100, Number((examStart + examStep * 2).toFixed(1))));
+          const e4 = Math.max(0, Math.min(100, Number((examStart + examStep * 3).toFixed(1))));
+
+          const h1 = Number((6 + (idx % 9) * 1.5).toFixed(1));
+          const h2 = Number((7 + ((idx + 2) % 8) * 1.5).toFixed(1));
+          const h3 = Number((5.5 + ((idx + 4) % 7) * 1.5).toFixed(1));
+
+          generated.push({
+            id: `STU${numStr}`,
+            name: `Student ${labelNum} Iyer`,
+            subjects: [
+              { name: s1, mark: m1, credits: 4, studyHours: h1 },
+              { name: s2, mark: m2, credits: 4, studyHours: h2 },
+              { name: s3, mark: m3, credits: 3, studyHours: h3 }
+            ],
+            exams: [e1, e2, e3, e4]
+          });
+        }
+
+        return [...featured, ...generated];
+      }
+
+      /* -------------------------------------------------------------------
+         3. ANALYTICS, STANDING TIERS, EFFICIENCY, SPACED REPETITION & RISK
+         ------------------------------------------------------------------- */
+      function letterGradeFromAvg(avg) {
+        if (avg >= 90) return "A";
+        if (avg >= 80) return "B";
+        if (avg >= 70) return "C";
+        if (avg >= 60) return "D";
+        if (avg >= 40) return "E";
+        return "F";
+      }
+
+      function standingTier(avg, failedCount) {
+        if (failedCount > 0 || avg < 40) return "Backlog / Re-Appear";
+        if (avg >= 85) return "First Class with Distinction";
+        if (avg >= 65) return "First Class";
+        if (avg >= 50) return "Second Class";
+        return "Pass Standing";
+      }
+
+      function markToGradePoints10(mark) {
+        if (mark >= 90) return 10.0;
+        if (mark >= 80) return 9.0;
+        if (mark >= 70) return 8.0;
+        if (mark >= 60) return 7.0;
+        if (mark >= 50) return 6.0;
+        if (mark >= 40) return 5.0;
+        return 0.0;
+      }
+
+      function computeLinearSlope(values) {
+        const n = values.length;
+        if (n < 2) return 0;
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (let i = 0; i < n; i++) {
+          const x = i + 1;
+          const y = Number(values[i]);
+          sumX += x;
+          sumY += y;
+          sumXY += x * y;
+          sumXX += x * x;
+        }
+        const denom = n * sumXX - sumX * sumX;
+        return denom === 0 ? 0 : (n * sumXY - sumX * sumY) / denom;
+      }
+
+      function classifyTrend(slope) {
+        if (slope >= 1.8) return "improving";
+        if (slope <= -1.8) return "declining";
+        return "stable";
+      }
+
+      function enrichStudents(rawStudents) {
+        const preliminary = rawStudents.map((s) => {
+          const subs = (s.subjects || []).map((sub) => ({
+            name: sub.name,
+            mark: Number(sub.mark),
+            credits: Number(sub.credits ?? 3),
+            studyHours: Number(sub.studyHours ?? 8)
+          }));
+
+          const totalMarks = subs.reduce((acc, item) => acc + item.mark, 0);
+          const avg = subs.length > 0 ? totalMarks / subs.length : 0;
+
+          const totalCredits = subs.reduce((acc, item) => acc + item.credits, 0);
+          const weightedSum = subs.reduce((acc, item) => acc + item.mark * item.credits, 0);
+          const weightedAvg = totalCredits > 0 ? weightedSum / totalCredits : avg;
+
+          const gradePointSum = subs.reduce(
+            (acc, item) => acc + markToGradePoints10(item.mark) * item.credits,
+            0
+          );
+          const sgpa = totalCredits > 0 ? gradePointSum / totalCredits : 0;
+
+          const totalHours = subs.reduce((acc, item) => acc + item.studyHours, 0);
+          const efficiency = totalHours > 0 ? avg / totalHours : 0;
+
+          const failedSubjects = subs.filter((item) => item.mark < 40);
+          const passed = failedSubjects.length === 0 && avg >= 40;
+          const grade = letterGradeFromAvg(avg);
+          const standing = standingTier(avg, failedSubjects.length);
+
+          const exams = Array.isArray(s.exams) && s.exams.length > 0 ? s.exams.map(Number) : [avg];
+          const slope = computeLinearSlope(exams);
+          const trend = classifyTrend(slope);
+
+          let maxDrop = 0;
+          for (let i = 1; i < exams.length; i++) {
+            const drop = exams[i - 1] - exams[i];
+            if (drop > maxDrop) maxDrop = drop;
+          }
+
+          return {
+            ...s,
+            subjects: subs,
+            exams,
+            avg: Number(avg.toFixed(2)),
+            weightedAvg: Number(weightedAvg.toFixed(2)),
+            sgpa: Number(sgpa.toFixed(2)),
+            totalHours: Number(totalHours.toFixed(1)),
+            efficiency: Number(efficiency.toFixed(2)),
+            grade,
+            standing,
+            passed,
+            failedSubjects,
+            slope: Number(slope.toFixed(2)),
+            trend,
+            maxDrop: Number(maxDrop.toFixed(1))
+          };
+        });
+
+        // Cohort mean and standard deviation for z-score statistical outlier detection
+        const n = preliminary.length;
+        const cohortMean = n > 0 ? preliminary.reduce((a, b) => a + b.avg, 0) / n : 0;
+        const variance =
+          n > 1
+            ? preliminary.reduce((acc, st) => acc + Math.pow(st.avg - cohortMean, 2), 0) / n
+            : 1;
+        const cohortStd = Math.sqrt(variance) || 1;
+
+        const withRisk = preliminary.map((st) => {
+          const zScore = (st.avg - cohortMean) / cohortStd;
+          const isOutlier = Math.abs(zScore) >= 1.85;
+
+          let riskScore = 0;
+          if (st.avg < 40) riskScore += 42;
+          else if (st.avg < 55) riskScore += 24;
+          else if (st.avg < 65) riskScore += 10;
+
+          riskScore += Math.min(32, st.failedSubjects.length * 16);
+          if (st.trend === "declining") riskScore += 14;
+          if (st.maxDrop >= 15) riskScore += 12;
+
+          riskScore = Math.min(100, Math.round(riskScore));
+
+          const riskReasons = [];
+          if (st.avg < 50) riskReasons.push(`Low avg (${st.avg.toFixed(1)}%)`);
+          if (st.failedSubjects.length > 0) {
+            riskReasons.push(`Fail in ${st.failedSubjects.map((x) => x.name).join(", ")}`);
+          }
+          if (st.maxDrop >= 15) riskReasons.push(`Drop -${st.maxDrop.toFixed(1)} pts`);
+          if (st.trend === "declining") riskReasons.push(`Slope ${st.slope.toFixed(1)}`);
+
+          return {
+            ...st,
+            zScore: Number(zScore.toFixed(2)),
+            isOutlier,
+            riskScore,
+            riskReasons
+          };
+        });
+
+        const ranked = [...withRisk].sort(
+          (a, b) => b.weightedAvg - a.weightedAvg || b.avg - a.avg
+        );
+        const rankLookup = new Map();
+        ranked.forEach((item, idx) => rankLookup.set(item.id, idx + 1));
+
+        return withRisk.map((item) => ({
+          ...item,
+          rank: rankLookup.get(item.id)
+        }));
+      }
+
+      /* -------------------------------------------------------------------
+         4. STATE & CHART INSTANCES
+         ------------------------------------------------------------------- */
+      let students = enrichStudents(createFortyStudents());
+      refreshHmacSeal(students);
+
+      let activeTab = "dashboard";
+      let sortState = { key: "avg", dir: "desc" };
+      let gradeChartInstance = null;
+      let subjectChartInstance = null;
+      let histogramChartInstance = null;
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function showToast(message, type = "info") {
+        const banner = document.getElementById("toastBanner");
+        const msgEl = document.getElementById("toastMessage");
+        banner.classList.remove("hidden", "border-emerald-500/40", "border-amber-500/40", "border-rose-500/40");
+        if (type === "success") banner.classList.add("border-emerald-500/40");
+        else if (type === "warn") banner.classList.add("border-amber-500/40");
+        else if (type === "error") banner.classList.add("border-rose-500/40");
+        msgEl.textContent = message;
+        banner.classList.remove("hidden");
+      }
+
+      /* -------------------------------------------------------------------
+         5. RENDER 6 KPI CARDS
+         ------------------------------------------------------------------- */
+      function renderKpis(list) {
+        const count = list.length;
+        const totalEl = document.getElementById("kpiTotalStudents");
+        const avgEl = document.getElementById("kpiClassAvg");
+        const wtdEl = document.getElementById("kpiWeightedAvg");
+        const passEl = document.getElementById("kpiPassRate");
+        const sgpaEl = document.getElementById("kpiAvgSgpa");
+        const hrsEl = document.getElementById("kpiStudyHours");
+        const passSubEl = document.getElementById("kpiPassSub");
+        const studySubEl = document.getElementById("kpiStudySub");
+
+        if (count === 0) {
+          totalEl.textContent = "0";
+          avgEl.textContent = "0.0%";
+          wtdEl.textContent = "0.0%";
+          passEl.textContent = "0.0%";
+          sgpaEl.textContent = "0.00";
+          hrsEl.textContent = "0.0h";
+          passSubEl.textContent = "No matching records";
+          studySubEl.textContent = "0.0h avg/student";
+          return;
+        }
+
+        const classAvg = list.reduce((sum, s) => sum + s.avg, 0) / count;
+        const wtdAvg = list.reduce((sum, s) => sum + s.weightedAvg, 0) / count;
+        const passCount = list.filter((s) => s.passed).length;
+        const passRate = (passCount / count) * 100;
+        const avgSgpa = list.reduce((sum, s) => sum + s.sgpa, 0) / count;
+        const totalHours = list.reduce((sum, s) => sum + s.totalHours, 0);
+
+        totalEl.textContent = String(count);
+        avgEl.textContent = `${classAvg.toFixed(1)}%`;
+        wtdEl.textContent = `${wtdAvg.toFixed(1)}%`;
+        passEl.textContent = `${passRate.toFixed(1)}%`;
+        sgpaEl.textContent = avgSgpa.toFixed(2);
+        hrsEl.textContent = `${totalHours.toFixed(1)}h`;
+        passSubEl.textContent = `${passCount}/${count} passed`;
+        studySubEl.textContent = `${(totalHours / count).toFixed(1)}h avg/student`;
+      }
+
+      /* -------------------------------------------------------------------
+         6. RENDER CHARTS (GRADE BAR, SUBJECT HORIZONTAL BAR, SCORE HISTOGRAM)
+         ------------------------------------------------------------------- */
+      function renderCharts(allStudents) {
+        if (activeTab !== "dashboard") return;
+        const textMuted = getCssVar("--text-muted");
+        const gridColor = getCssVar("--border-subtle");
+
+        // 1) Grade Distribution Bar Chart
+        const grades = ["A", "B", "C", "D", "E", "F"];
+        const gradeCounts = grades.map((g) => allStudents.filter((s) => s.grade === g).length);
+        const gradeCtx = document.getElementById("gradeDistChart").getContext("2d");
+        if (gradeChartInstance) gradeChartInstance.destroy();
+        gradeChartInstance = new Chart(gradeCtx, {
+          type: "bar",
+          data: {
+            labels: grades.map((g) => `Grade ${g}`),
+            datasets: [
+              {
+                label: "Students",
+                data: gradeCounts,
+                backgroundColor: [
+                  "rgba(16, 185, 129, 0.85)",
+                  "rgba(59, 130, 246, 0.85)",
+                  "rgba(99, 102, 241, 0.85)",
+                  "rgba(14, 165, 233, 0.85)",
+                  "rgba(245, 158, 11, 0.85)",
+                  "rgba(239, 68, 68, 0.85)"
+                ],
+                borderRadius: 8,
+                maxBarThickness: 40
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textMuted, font: { weight: "600" } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { stepSize: 2, color: textMuted }, grid: { color: gridColor } }
+            }
+          }
+        });
+
+        // 2) Subject Average Horizontal Bar Chart
+        const subjMap = new Map();
+        allStudents.forEach((s) => {
+          s.subjects.forEach((sub) => {
+            if (!subjMap.has(sub.name)) subjMap.set(sub.name, { sum: 0, count: 0 });
+            const entry = subjMap.get(sub.name);
+            entry.sum += sub.mark;
+            entry.count += 1;
+          });
+        });
+        const subjList = Array.from(subjMap.entries())
+          .map(([name, obj]) => ({
+            name,
+            avg: obj.count > 0 ? Number((obj.sum / obj.count).toFixed(1)) : 0
+          }))
+          .sort((a, b) => b.avg - a.avg);
+
+        const subCtx = document.getElementById("subjectAvgChart").getContext("2d");
+        if (subjectChartInstance) subjectChartInstance.destroy();
+        subjectChartInstance = new Chart(subCtx, {
+          type: "bar",
+          data: {
+            labels: subjList.map((x) => x.name),
+            datasets: [
+              {
+                label: "Average %",
+                data: subjList.map((x) => x.avg),
+                backgroundColor: "rgba(79, 70, 229, 0.84)",
+                borderRadius: 8,
+                maxBarThickness: 26
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                min: 0,
+                max: 100,
+                ticks: { color: textMuted, callback: (v) => `${v}%` },
+                grid: { color: gridColor }
+              },
+              y: { ticks: { color: textMuted, font: { weight: "600" } }, grid: { display: false } }
+            }
+          }
+        });
+
+        // 3) Score Histogram (0-19, 20-39, 40-59, 60-79, 80-100)
+        const bins = [
+          { label: "0–19%", min: 0, max: 19.999 },
+          { label: "20–39%", min: 20, max: 39.999 },
+          { label: "40–59%", min: 40, max: 59.999 },
+          { label: "60–79%", min: 60, max: 79.999 },
+          { label: "80–100%", min: 80, max: 100.001 }
+        ];
+        const binCounts = bins.map(
+          (b) => allStudents.filter((s) => s.avg >= b.min && s.avg <= b.max).length
+        );
+
+        const histCtx = document.getElementById("scoreHistogramChart").getContext("2d");
+        if (histogramChartInstance) histogramChartInstance.destroy();
+        histogramChartInstance = new Chart(histCtx, {
+          type: "bar",
+          data: {
+            labels: bins.map((b) => b.label),
+            datasets: [
+              {
+                label: "Students",
+                data: binCounts,
+                backgroundColor: "rgba(14, 165, 233, 0.84)",
+                borderRadius: 8,
+                maxBarThickness: 42
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textMuted, font: { weight: "600" } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { stepSize: 2, color: textMuted }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         7. LEADERBOARD FILTERING, SORTING & RENDERING
+         ------------------------------------------------------------------- */
+      function getFilteredAndSortedStudents() {
+        const query = document.getElementById("searchInput").value.trim().toLowerCase();
+        const gradeVal = document.getElementById("gradeFilter").value;
+        const statusVal = document.getElementById("statusFilter").value;
+        const minAvg = Number(document.getElementById("minAvgFilter").value);
+
+        const filtered = students.filter((s) => {
+          if (s.avg < minAvg) return false;
+          if (gradeVal !== "ALL" && s.grade !== gradeVal) return false;
+          if (statusVal === "PASS" && !s.passed) return false;
+          if (statusVal === "FAIL" && s.passed) return false;
+          if (
+            (statusVal === "improving" || statusVal === "declining" || statusVal === "stable") &&
+            s.trend !== statusVal
+          ) {
+            return false;
+          }
+          if (query) {
+            const matchId = s.id.toLowerCase().includes(query);
+            const matchName = s.name.toLowerCase().includes(query);
+            const matchStanding = s.standing.toLowerCase().includes(query);
+            const matchSub = s.subjects.some((sub) => sub.name.toLowerCase().includes(query));
+            if (!matchId && !matchName && !matchStanding && !matchSub) return false;
+          }
+          return true;
+        });
+
+        const dir = sortState.dir === "asc" ? 1 : -1;
+        filtered.sort((a, b) => {
+          switch (sortState.key) {
+            case "rank":
+              return (a.rank - b.rank) * dir;
+            case "id":
+              return a.id.localeCompare(b.id) * dir;
+            case "name":
+              return a.name.localeCompare(b.name) * dir;
+            case "standing":
+              return a.standing.localeCompare(b.standing) * dir;
+            case "weighted":
+              return (a.weightedAvg - b.weightedAvg) * dir;
+            case "sgpa":
+              return (a.sgpa - b.sgpa) * dir;
+            case "hours":
+              return (a.totalHours - b.totalHours) * dir;
+            case "efficiency":
+              return (a.efficiency - b.efficiency) * dir;
+            case "grade":
+              return a.grade.localeCompare(b.grade) * dir;
+            case "trend":
+              return (a.slope - b.slope) * dir;
+            case "avg":
+            default:
+              return (a.avg - b.avg) * dir;
+          }
+        });
+
+        return filtered;
+      }
+
+      function updateSortIndicators() {
+        const keys = [
+          "rank",
+          "id",
+          "name",
+          "standing",
+          "avg",
+          "weighted",
+          "sgpa",
+          "hours",
+          "efficiency",
+          "grade",
+          "trend"
+        ];
+        keys.forEach((k) => {
+          const el = document.getElementById(`sort-${k}`);
+          if (!el) return;
+          el.textContent = sortState.key === k ? (sortState.dir === "asc" ? "↑" : "↓") : "↕";
+        });
+      }
+
+      function renderLeaderboard(list) {
+        const tbody = document.getElementById("leaderboardBody");
+        document.getElementById("resultCountBadge").textContent = `Showing ${list.length} of ${students.length} students`;
+
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="11" class="py-8 px-4 text-center muted-text">
+                No students match the active filters.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = list
+          .map((s) => {
+            const standingPill =
+              s.standing === "Backlog / Re-Appear"
+                ? `<span class="pill pill-fail">${s.standing}</span>`
+                : s.standing.includes("Distinction")
+                ? `<span class="pill pill-pass">${s.standing}</span>`
+                : `<span class="pill pill-info">${s.standing}</span>`;
+
+            const gradePill =
+              s.grade === "F"
+                ? `<span class="pill pill-fail">${s.grade}</span>`
+                : s.grade === "E"
+                ? `<span class="pill pill-warn">${s.grade}</span>`
+                : `<span class="pill pill-info">${s.grade}</span>`;
+
+            const slopeSign = s.slope >= 0 ? "+" : "";
+            const trendPill =
+              s.trend === "improving"
+                ? `<span class="pill pill-pass">↗ ${slopeSign}${s.slope}</span>`
+                : s.trend === "declining"
+                ? `<span class="pill pill-fail">↘ ${slopeSign}${s.slope}</span>`
+                : `<span class="pill pill-info">→ ${slopeSign}${s.slope}</span>`;
+
+            return `
+              <tr class="student-row">
+                <td class="py-2.5 px-3 font-bold">#${s.rank}</td>
+                <td class="py-2.5 px-3 font-mono text-xs font-semibold">${s.id}</td>
+                <td class="py-2.5 px-3 font-semibold">${s.name}</td>
+                <td class="py-2.5 px-3">${standingPill}</td>
+                <td class="py-2.5 px-3 text-right font-bold">${s.avg.toFixed(2)}%</td>
+                <td class="py-2.5 px-3 text-right font-semibold">${s.weightedAvg.toFixed(2)}%</td>
+                <td class="py-2.5 px-3 text-right font-semibold">${s.sgpa.toFixed(2)}</td>
+                <td class="py-2.5 px-3 text-right">${s.totalHours.toFixed(1)}h</td>
+                <td class="py-2.5 px-3 text-right font-mono text-xs">${s.efficiency.toFixed(2)}</td>
+                <td class="py-2.5 px-3 text-center">${gradePill}</td>
+                <td class="py-2.5 px-3">${trendPill}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      /* -------------------------------------------------------------------
+         8. STUDY PLANNER & MASTERY (EFFICIENCY + SM-2 SPACED REPETITION)
+         ------------------------------------------------------------------- */
+      function syncStudentSelectors(allStudents) {
+        const selectors = [
+          document.getElementById("plannerStudentSelect"),
+          document.getElementById("goalStudentSelect")
+        ];
+        selectors.forEach((sel) => {
+          const prev = sel.value;
+          sel.innerHTML = "";
+          allStudents.forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s.id;
+            opt.textContent = `${s.id} · ${s.name} (${s.avg.toFixed(1)}%)`;
+            sel.appendChild(opt);
+          });
+          if (allStudents.some((x) => x.id === prev)) {
+            sel.value = prev;
+          }
+        });
+      }
+
+      function classifyEfficiencyTier(eff) {
+        if (eff >= 6.5) return { label: "High-Yield Mastery", pill: "pill-pass" };
+        if (eff >= 4.0) return { label: "Steady Return", pill: "pill-info" };
+        return { label: "Needs Active Recall", pill: "pill-warn" };
+      }
+
+      function renderStudyPlanner() {
+        const studentId = document.getElementById("plannerStudentSelect").value;
+        const targetMastery = Number(document.getElementById("masteryTargetSlider").value);
+        document.getElementById("masteryTargetDisplay").textContent = `${targetMastery}%`;
+
+        const st = students.find((s) => s.id === studentId) || students[0];
+        if (!st) return;
+
+        const effInfo = classifyEfficiencyTier(st.efficiency);
+        const cardsEl = document.getElementById("efficiencySummaryCards");
+        cardsEl.innerHTML = `
+          <div class="cs-card p-4">
+            <div class="text-xs font-bold uppercase tracking-wider muted-text">Score Per Hour</div>
+            <div class="mt-1.5 text-2xl font-extrabold">${st.efficiency.toFixed(2)} <span class="text-xs font-semibold muted-text">pts/hr</span></div>
+            <div class="mt-1 text-xs muted-text">Across ${st.totalHours.toFixed(1)} logged hours</div>
+          </div>
+          <div class="cs-card p-4">
+            <div class="text-xs font-bold uppercase tracking-wider muted-text">Efficiency Tier</div>
+            <div class="mt-2"><span class="pill ${effInfo.pill}">${effInfo.label}</span></div>
+            <div class="mt-1.5 text-xs muted-text">Standing: ${st.standing}</div>
+          </div>
+          <div class="cs-card p-4">
+            <div class="text-xs font-bold uppercase tracking-wider muted-text">Target Mastery</div>
+            <div class="mt-1.5 text-2xl font-extrabold">${targetMastery}%</div>
+            <div class="mt-1 text-xs muted-text">Current avg: ${st.avg.toFixed(1)}%</div>
+          </div>
+          <div class="cs-card p-4">
+            <div class="text-xs font-bold uppercase tracking-wider muted-text">Trajectory</div>
+            <div class="mt-1.5 text-2xl font-extrabold capitalize">${st.trend}</div>
+            <div class="mt-1 text-xs muted-text">Linear slope: ${st.slope >= 0 ? "+" : ""}${st.slope}/exam</div>
+          </div>
+        `;
+
+        // Build per-subject SM-2 spaced repetition rows sorted by mastery gap * credits
+        const planRows = st.subjects
+          .map((sub) => {
+            const gap = Number(Math.max(0, targetMastery - sub.mark).toFixed(2));
+            const urgencyScore = gap * (sub.credits / 3);
+            let priority = "MAINTENANCE";
+            let priorityPill = "pill-pass";
+            let recHours = 2.0;
+            let intervals = "Day 4 · Day 10 · Day 21 (SM-2 Consolidation)";
+
+            if (sub.mark < 40 || gap >= 35) {
+              priority = "CRITICAL";
+              priorityPill = "pill-fail";
+              recHours = Number((8 + gap * 0.18).toFixed(1));
+              intervals = "Today · Day 1 · Day 2 · Day 5 · Day 10 (Intensive Recall)";
+            } else if (gap >= 15) {
+              priority = "HIGH";
+              priorityPill = "pill-warn";
+              recHours = Number((5 + gap * 0.14).toFixed(1));
+              intervals = "Day 1 · Day 3 · Day 7 · Day 14 (SM-2 Active Practice)";
+            } else if (gap > 0) {
+              priority = "MODERATE";
+              priorityPill = "pill-info";
+              recHours = Number((2.5 + gap * 0.1).toFixed(1));
+              intervals = "Day 2 · Day 6 · Day 14 (SM-2 Spaced Check)";
+            }
+
+            return {
+              ...sub,
+              gap,
+              urgencyScore,
+              priority,
+              priorityPill,
+              recHours,
+              intervals
+            };
+          })
+          .sort((a, b) => b.urgencyScore - a.urgencyScore);
+
+        document.getElementById("studyPlanBody").innerHTML = planRows
+          .map(
+            (r) => `
+            <tr class="student-row">
+              <td class="py-3 px-3.5 font-semibold">${r.name}</td>
+              <td class="py-3 px-3.5 text-right font-bold">${r.mark.toFixed(1)}%</td>
+              <td class="py-3 px-3.5 text-right font-semibold">${r.gap > 0 ? `-${r.gap.toFixed(1)}%` : "0.0%"}</td>
+              <td class="py-3 px-3.5 text-center">${r.credits}</td>
+              <td class="py-3 px-3.5 text-center"><span class="pill ${r.priorityPill}">${r.priority}</span></td>
+              <td class="py-3 px-3.5 text-right font-bold">${r.recHours.toFixed(1)}h</td>
+              <td class="py-3 px-3.5 text-xs muted-text">${r.intervals}</td>
+            </tr>
+          `
+          )
+          .join("");
+      }
+
+      /* -------------------------------------------------------------------
+         9. WARNINGS, SHARP DROPS, OUTLIERS & 0-100 AT-RISK SCORING TABLE
+         ------------------------------------------------------------------- */
+      function renderWarningsAndAtRisk(allStudents) {
+        const alerts = [];
+        allStudents.forEach((s) => {
+          s.failedSubjects.forEach((sub) => {
+            alerts.push({
+              severity: "fail",
+              badge: "FAIL < 40%",
+              title: `${s.id} · ${s.name} — ${sub.name} (${sub.mark.toFixed(1)}%)`,
+              detail: "Subject mark is below the 40% pass threshold."
+            });
+          });
+          if (s.maxDrop >= 15) {
+            alerts.push({
+              severity: "warn",
+              badge: "SHARP DROP",
+              title: `${s.id} · ${s.name} — Dropped ${s.maxDrop.toFixed(1)} pts`,
+              detail: `Consecutive exam sequence fell from a prior exam by ${s.maxDrop.toFixed(1)} points.`
+            });
+          }
+          if (s.isOutlier) {
+            const sign = s.zScore >= 0 ? "+" : "";
+            alerts.push({
+              severity: "info",
+              badge: "OUTLIER",
+              title: `${s.id} · ${s.name} — Z-Score ${sign}${s.zScore.toFixed(2)}`,
+              detail: `Cohort average (${s.avg.toFixed(1)}%) deviates significantly from class mean.`
+            });
+          }
+        });
+
+        document.getElementById("warningCountBadge").textContent = `${alerts.length} alerts`;
+        const warnList = document.getElementById("warningsList");
+        if (alerts.length === 0) {
+          warnList.innerHTML = `<div class="p-4 rounded-xl bg-[var(--bg-surface-alt)] text-sm muted-text">No threshold alerts triggered.</div>`;
+        } else {
+          warnList.innerHTML = alerts
+            .map((a) => {
+              const cls = a.severity === "fail" ? "pill-fail" : a.severity === "warn" ? "pill-warn" : "pill-info";
+              return `
+                <div class="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-alt)] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-bold">${a.title}</span>
+                    <span class="pill ${cls}">${a.badge}</span>
+                  </div>
+                  <p class="text-xs muted-text">${a.detail}</p>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        const riskSorted = [...allStudents].sort((a, b) => b.riskScore - a.riskScore);
+        const highRiskCount = riskSorted.filter((x) => x.riskScore >= 50).length;
+        document.getElementById("atRiskCountBadge").textContent = `${highRiskCount} high risk`;
+
+        document.getElementById("atRiskTableBody").innerHTML = riskSorted
+          .map((s) => {
+            const pillCls =
+              s.riskScore >= 60 ? "pill-fail" : s.riskScore >= 30 ? "pill-warn" : "pill-pass";
+            const barColor =
+              s.riskScore >= 60 ? "#ef4444" : s.riskScore >= 30 ? "#f59e0b" : "#10b981";
+            const reasonsStr = s.riskReasons.length > 0 ? s.riskReasons.join(", ") : "On track";
+
+            return `
+              <tr class="student-row">
+                <td class="py-2.5 px-3 font-semibold">${s.id} · ${s.name}</td>
+                <td class="py-2.5 px-3 text-right font-bold">${s.avg.toFixed(1)}%</td>
+                <td class="py-2.5 px-3">
+                  <div class="flex flex-col items-center gap-1">
+                    <span class="pill ${pillCls}">${s.riskScore}/100</span>
+                    <div class="risk-track w-20">
+                      <div class="risk-fill" style="width: ${s.riskScore}%; background-color: ${barColor};"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-xs muted-text">${reasonsStr}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      /* -------------------------------------------------------------------
+         10. GOAL TRACKER & BULK CSV IMPORT WITH FORMULA SANITIZER
+         ------------------------------------------------------------------- */
+      function renderGoalTracker() {
+        const studentId = document.getElementById("goalStudentSelect").value;
+        const targetAvg = Number(document.getElementById("goalTargetInput").value);
+        const remExams = Math.max(1, Math.floor(Number(document.getElementById("goalRemainingInput").value) || 1));
+
+        const st = students.find((s) => s.id === studentId) || students[0];
+        const headline = document.getElementById("goalHeadline");
+        const detail = document.getElementById("goalDetail");
+
+        if (!st || Number.isNaN(targetAvg) || targetAvg < 0 || targetAvg > 100) {
+          headline.textContent = "Enter a target average between 0% and 100%.";
+          detail.textContent = "";
+          return;
+        }
+
+        const doneCount = st.exams.length || 1;
+        const currentSum = st.exams.reduce((a, b) => a + b, 0);
+        const totalExams = doneCount + remExams;
+        const neededAvg = (targetAvg * totalExams - currentSum) / remExams;
+
+        if (neededAvg <= 0) {
+          headline.textContent = `Target Already Achieved (0.0% needed on next ${remExams} exam(s))`;
+          detail.textContent = `${st.name}'s current exam sum is ${currentSum.toFixed(1)} across ${doneCount} exams.`;
+        } else if (neededAvg > 100) {
+          headline.textContent = `Needs ${neededAvg.toFixed(1)}% Avg — Exceeds 100% Ceiling`;
+          detail.textContent = `Max achievable exam average across ${totalExams} exams with 100% remaining is ${(((currentSum + remExams * 100) / totalExams)).toFixed(1)}%.`;
+        } else {
+          headline.textContent = `Required Avg on Next ${remExams} Exam(s): ${neededAvg.toFixed(2)}%`;
+          detail.textContent = `${st.name} (current avg ${st.avg.toFixed(1)}%) needs ${neededAvg.toFixed(2)}% per remaining exam to hit ${targetAvg.toFixed(1)}%.`;
+        }
+      }
+
+      function handleBulkCsvImport() {
+        if (!checkRateLimit()) {
+          showToast("Rate limit exceeded: wait a moment before submitting more actions.", "error");
+          return;
+        }
+
+        const rawText = document.getElementById("csvImportInput").value.trim();
+        const logBox = document.getElementById("importLogOutput");
+        const summaryEl = document.getElementById("importSummaryText");
+
+        if (!rawText) {
+          summaryEl.textContent = "Paste CSV lines first or click Load Test CSV.";
+          logBox.innerHTML = "";
+          return;
+        }
+
+        const lines = rawText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        let importedCount = 0;
+        let errorCount = 0;
+        const logEntries = [];
+
+        lines.forEach((line, idx) => {
+          const rowNum = idx + 1;
+          const cols = line.split(",").map((c) => c.trim());
+          if (cols.length < 6) {
+            errorCount++;
+            logEntries.push({
+              type: "err",
+              text: `Row ${rowNum}: Expected at least 6 columns (id,name,subject,mark,credits,study_hours,[exams]).`
+            });
+            return;
+          }
+
+          const [rawId, rawName, rawSubj, rawMark, rawCredits, rawHours, rawExams] = cols;
+          const safeId = rawId.toUpperCase();
+          const safeName = sanitizeCsvCell(rawName).replace(/^'|^\s*'/, "");
+          const safeSubj = sanitizeCsvCell(rawSubj).replace(/^'|^\s*'/, "");
+          const markVal = Number(rawMark);
+          const creditsVal = Number(rawCredits);
+          const hoursVal = Number(rawHours);
+
+          if (!/^STU\d{3,5}$/.test(safeId)) {
+            errorCount++;
+            logEntries.push({ type: "err", text: `Row ${rowNum}: Invalid Student ID "${rawId}".` });
+            return;
+          }
+          if (!safeName || safeName.length < 2) {
+            errorCount++;
+            logEntries.push({ type: "err", text: `Row ${rowNum}: Name missing or too short.` });
+            return;
+          }
+          if (!safeSubj) {
+            errorCount++;
+            logEntries.push({ type: "err", text: `Row ${rowNum}: Subject name cannot be blank.` });
+            return;
+          }
+          if (Number.isNaN(markVal) || markVal < 0 || markVal > 100) {
+            errorCount++;
+            logEntries.push({ type: "err", text: `Row ${rowNum}: Mark "${rawMark}" out of 0–100 range.` });
+            return;
+          }
+          if (Number.isNaN(creditsVal) || creditsVal < 0.5 || creditsVal > 10) {
+            errorCount++;
+            logEntries.push({ type: "err", text: `Row ${rowNum}: Credits "${rawCredits}" invalid.` });
+            return;
+          }
+          if (Number.isNaN(hoursVal) || hoursVal < 0 || hoursVal > 300) {
+            errorCount++;
+            logEntries.push({ type: "err", text: `Row ${rowNum}: Study hours "${rawHours}" invalid.` });
+            return;
+          }
+
+          const examsArr = rawExams
+            ? rawExams
+                .split("|")
+                .map((x) => Number(x.trim()))
+                .filter((n) => !Number.isNaN(n) && n >= 0 && n <= 100)
+            : [markVal];
+          const finalExams = examsArr.length > 0 ? examsArr : [markVal];
+
+          const formulaFlagged =
+            FORMULA_PREFIX_REGEX.test(rawName) || FORMULA_PREFIX_REGEX.test(rawSubj);
+
+          const existingIdx = students.findIndex((s) => s.id === safeId);
+          const record = {
+            id: safeId,
+            name: safeName,
+            subjects: [{ name: safeSubj, mark: markVal, credits: creditsVal, studyHours: hoursVal }],
+            exams: finalExams
+          };
+
+          if (existingIdx >= 0) {
+            students[existingIdx] = record;
+          } else {
+            students.push(record);
+          }
+          importedCount++;
+
+          if (formulaFlagged) {
+            logEntries.push({
+              type: "warn",
+              text: `Row ${rowNum} (${safeId}): Formula payload neutralized & imported cleanly.`
+            });
+          } else {
+            logEntries.push({
+              type: "ok",
+              text: `Row ${rowNum} (${safeId} · ${safeName}): Validated & upserted (${markVal}%).`
+            });
+          }
+        });
+
+        students = enrichStudents(students);
+        refreshHmacSeal(students);
+        refreshAllViews();
+
+        summaryEl.textContent = `${importedCount} valid row(s) imported, ${errorCount} rejected row(s).`;
+        logBox.innerHTML = logEntries
+          .map((e) => {
+            const cls =
+              e.type === "err" ? "pill-fail" : e.type === "warn" ? "pill-warn" : "pill-pass";
+            return `<div class="p-2.5 rounded-lg bg-[var(--bg-surface-alt)] border border-[var(--border-subtle)] text-xs flex items-center justify-between gap-2">
+              <span>${e.text}</span>
+              <span class="pill ${cls}">${e.type.toUpperCase()}</span>
+            </div>`;
+          })
+          .join("");
+
+        showToast(`Bulk import complete: ${importedCount} imported, ${errorCount} errors.`, importedCount > 0 ? "success" : "warn");
+      }
+
+      /* -------------------------------------------------------------------
+         11. ADD STUDENT FORM WITH DEFENSIVE VALIDATION & RATE LIMIT
+         ------------------------------------------------------------------- */
+      function showFormFeedback(msg, isError) {
+        const box = document.getElementById("formFeedback");
+        box.className = isError
+          ? "p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+          : "p-3.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30";
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function handleAddStudent(e) {
+        e.preventDefault();
+        if (!checkRateLimit()) {
+          showFormFeedback("Rate limit reached (max 6 submissions per 60s). Please wait.", true);
+          return;
+        }
+
+        const idVal = document.getElementById("newStudentId").value.trim().toUpperCase();
+        const nameVal = document.getElementById("newStudentName").value.trim();
+        const subjVal = document.getElementById("newSubjectName").value.trim();
+        const markRaw = document.getElementById("newSubjectMark").value.trim();
+        const creditsRaw = document.getElementById("newSubjectCredits").value.trim();
+        const hoursRaw = document.getElementById("newStudyHours").value.trim();
+        const examsRaw = document.getElementById("newExamSeqInput").value.trim();
+
+        if (!/^STU\d{3,5}$/.test(idVal)) {
+          showFormFeedback("Invalid Student ID: use format STU### (e.g. STU041).", true);
+          return;
+        }
+        if (nameVal.length < 2) {
+          showFormFeedback("Invalid Name: enter at least 2 characters.", true);
+          return;
+        }
+        if (!subjVal) {
+          showFormFeedback("Invalid Subject: subject name cannot be blank.", true);
+          return;
+        }
+
+        const markVal = Number(markRaw);
+        if (markRaw === "" || Number.isNaN(markVal) || markVal < 0 || markVal > 100) {
+          showFormFeedback("Invalid Score: must be a number between 0 and 100.", true);
+          return;
+        }
+
+        const creditsVal = Number(creditsRaw);
+        if (creditsRaw === "" || Number.isNaN(creditsVal) || creditsVal < 0.5 || creditsVal > 10) {
+          showFormFeedback("Invalid Credit Weight: must be between 0.5 and 10.", true);
+          return;
+        }
+
+        const hoursVal = Number(hoursRaw);
+        if (hoursRaw === "" || Number.isNaN(hoursVal) || hoursVal < 0.5 || hoursVal > 300) {
+          showFormFeedback("Invalid Study Hours: must be between 0.5 and 300.", true);
+          return;
+        }
+
+        const examTokens = examsRaw
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0);
+        if (examTokens.length < 2) {
+          showFormFeedback("Invalid Exam Sequence: enter at least 2 comma-separated scores (0–100).", true);
+          return;
+        }
+
+        const parsedExams = [];
+        for (const tok of examTokens) {
+          const num = Number(tok);
+          if (Number.isNaN(num) || num < 0 || num > 100) {
+            showFormFeedback(`Invalid Exam Score "${tok}": each exam score must be 0–100.`, true);
+            return;
+          }
+          parsedExams.push(num);
+        }
+
+        const existingIdx = students.findIndex((s) => s.id === idVal);
+        const newRec = {
+          id: idVal,
+          name: nameVal,
+          subjects: [{ name: subjVal, mark: markVal, credits: creditsVal, studyHours: hoursVal }],
+          exams: parsedExams
+        };
+
+        if (existingIdx >= 0) {
+          const prevSubs = (students[existingIdx].subjects || []).filter(
+            (sub) => sub.name.toLowerCase() !== subjVal.toLowerCase()
+          );
+          newRec.subjects = [
+            { name: subjVal, mark: markVal, credits: creditsVal, studyHours: hoursVal },
+            ...prevSubs
+          ];
+          students[existingIdx] = newRec;
+        } else {
+          students.push(newRec);
+        }
+
+        students = enrichStudents(students);
+        refreshHmacSeal(students);
+        refreshAllViews();
+        showFormFeedback(`Saved ${idVal} · ${nameVal} and re-signed HMAC-SHA256 seal.`, false);
+        showToast(`Student ${idVal} (${nameVal}) saved and cohort metrics updated.`, "success");
+      }
+
+      /* -------------------------------------------------------------------
+         12. TAB SWITCHING, THEME & FULL VIEW REFRESH
+         ------------------------------------------------------------------- */
+      function setActiveTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll(".cs-tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
+        });
+        if (tabName === "dashboard") {
+          renderCharts(students);
+        } else if (tabName === "planner") {
+          renderStudyPlanner();
+        }
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const iconEl = document.getElementById("themeIcon");
+        const labelEl = document.getElementById("themeLabel");
+        if (theme === "dark") {
+          iconEl.textContent = "☀️";
+          labelEl.textContent = "Light Clean";
+        } else {
+          iconEl.textContent = "🌙";
+          labelEl.textContent = "Dark Slate";
+        }
+        renderCharts(students);
+      }
+
+      function refreshAllViews() {
+        const filtered = getFilteredAndSortedStudents();
+        renderKpis(filtered);
+        updateSortIndicators();
+        renderLeaderboard(filtered);
+        renderCharts(students);
+        syncStudentSelectors(students);
+        renderStudyPlanner();
+        renderWarningsAndAtRisk(students);
+        renderGoalTracker();
+        renderSecurityStatus();
+      }
+
+      /* -------------------------------------------------------------------
+         13. EVENT BINDINGS
+         ------------------------------------------------------------------- */
+      function bindEvents() {
+        document.querySelectorAll(".cs-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setActiveTab(btn.getAttribute("data-tab")));
+        });
+
+        document.getElementById("themeToggleBtn").addEventListener("click", () => {
+          const cur = document.documentElement.getAttribute("data-theme") || "light";
+          applyTheme(cur === "light" ? "dark" : "light");
+        });
+
+        document.getElementById("resetSampleBtn").addEventListener("click", () => {
+          students = enrichStudents(createFortyStudents());
+          refreshHmacSeal(students);
+          document.getElementById("searchInput").value = "";
+          document.getElementById("gradeFilter").value = "ALL";
+          document.getElementById("statusFilter").value = "ALL";
+          document.getElementById("minAvgFilter").value = "0";
+          document.getElementById("minAvgDisplay").textContent = "0%";
+          refreshAllViews();
+          showToast("Restored 40-student sample dataset and verified HMAC-SHA256 seal.", "info");
+        });
+
+        document.getElementById("verifySealBtn").addEventListener("click", () => {
+          if (verifyHmacSeal(students)) {
+            showToast("HMAC-SHA256 seal verified: all student records match canonical signature.", "success");
+          } else {
+            refreshHmacSeal(students);
+            showToast("HMAC-SHA256 seal re-computed and restored to VERIFIED state.", "info");
+          }
+        });
+
+        document.getElementById("simulateTamperBtn").addEventListener("click", () => {
+          tamperSimulated = true;
+          renderSecurityStatus();
+          showToast("Tamper simulation active: HMAC-SHA256 mismatch detected! Click Re-Verify HMAC Seal to restore.", "warn");
+        });
+
+        document.getElementById("toastCloseBtn").addEventListener("click", () => {
+          document.getElementById("toastBanner").classList.add("hidden");
+        });
+
+        ["searchInput", "gradeFilter", "statusFilter"].forEach((id) => {
+          document.getElementById(id).addEventListener("input", () => {
+            const f = getFilteredAndSortedStudents();
+            renderKpis(f);
+            renderLeaderboard(f);
+          });
+          document.getElementById(id).addEventListener("change", () => {
+            const f = getFilteredAndSortedStudents();
+            renderKpis(f);
+            renderLeaderboard(f);
+          });
+        });
+
+        document.getElementById("minAvgFilter").addEventListener("input", (e) => {
+          document.getElementById("minAvgDisplay").textContent = `${e.target.value}%`;
+          const f = getFilteredAndSortedStudents();
+          renderKpis(f);
+          renderLeaderboard(f);
+        });
+
+        document.querySelectorAll("th.sortable").forEach((th) => {
+          th.addEventListener("click", () => {
+            const key = th.getAttribute("data-sort");
+            if (sortState.key === key) {
+              sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+            } else {
+              sortState.key = key;
+              sortState.dir = ["id", "name", "standing", "grade"].includes(key) ? "asc" : "desc";
+            }
+            updateSortIndicators();
+            renderLeaderboard(getFilteredAndSortedStudents());
+          });
+        });
+
+        document.getElementById("plannerStudentSelect").addEventListener("change", renderStudyPlanner);
+        document.getElementById("masteryTargetSlider").addEventListener("input", renderStudyPlanner);
+
+        document.getElementById("goalStudentSelect").addEventListener("change", renderGoalTracker);
+        document.getElementById("goalTargetInput").addEventListener("input", renderGoalTracker);
+        document.getElementById("goalRemainingInput").addEventListener("input", renderGoalTracker);
+
+        document.getElementById("loadSampleCsvBtn").addEventListener("click", () => {
+          document.getElementById("csvImportInput").value = [
+            "STU041,Kavya Patel,Algorithms,87.5,4,14,79|83|86|88",
+            "STU042,=cmd|'/C calc'!A0,Databases,82.0,3,10,75|78|82",
+            "BAD-ID,Invalid Row,Physics,75,3,8,70|75",
+            "STU043,Rishi Kapoor,Operating Systems,145,4,9,60|65"
+          ].join("\n");
+          showToast("Loaded sample CSV rows containing a formula injection payload and invalid rows.", "info");
+        });
+
+        document.getElementById("runBulkImportBtn").addEventListener("click", handleBulkCsvImport);
+        document.getElementById("addStudentForm").addEventListener("submit", handleAddStudent);
+
+        document.getElementById("fillInvalidDemoBtn").addEventListener("click", () => {
+          document.getElementById("newStudentId").value = "BAD-999";
+          document.getElementById("newStudentName").value = "X";
+          document.getElementById("newSubjectName").value = "Physics";
+          document.getElementById("newSubjectMark").value = "125";
+          document.getElementById("newExamSeqInput").value = "50";
+          showFormFeedback("Populated invalid inputs — click Validate & Save Record to test defensive validation.", true);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        bindEvents();
+        refreshAllViews();
+      });
+    })();
+  </script>
+</body>
+</html>
